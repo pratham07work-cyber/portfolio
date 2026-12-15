@@ -9,29 +9,16 @@ export const SITE_CONFIG = {
     github: "https://github.com/bbethical010-glitch",
     linkedin: "https://www.linkedin.com/in/pratham-pandey-132a77384",
   },
-  // The editorial home hero: status note, intro copy and the self-writing note.
+  // The home hero: a flat colour field, a two-line name and the scroll story.
   hero: {
     status: { label: "Open to internships", detail: "India" },
-    roles: ["Student", "Builder", "BCom"],
-    headline: ["Student, builder,", "maker of apps."],
-    description:
-      "A first-semester BCom student who builds apps, backends, videos, and business models alongside coursework.",
-  },
-  // Each note restates the About page's principles and the internship line.
-  letter: {
-    eyebrow: "A note to tomorrow",
-    greeting: "Dear tomorrow,",
-    stamp: "Signed PP",
-    postmark: "Tomorrow",
-    seal: "PP",
-    sealing: "Sealed for",
-    counter: "Note",
-    messages: [
-      "Start with the experience. Then read the system behind it, too.",
-      "Keep building while studying: learn the foundations, then test them in real projects.",
-      "Take each idea seriously enough to understand its interface, its system, and its constraints.",
-      "Find an internship with room to build, where curiosity and ownership matter.",
-    ],
+    greeting: "Hey, I'm",
+    name: "Pratham",
+    count: "( 03 case studies )",
+    bio: "Pratham Pandey is a first-semester BCom student who builds apps, backends, videos and business models alongside coursework.",
+    scrollHint: "Scroll down",
+    field: "#dc120a",
+    ink: "#f7f3ee",
   },
   projects: [
     {
@@ -41,12 +28,11 @@ export const SITE_CONFIG = {
       short: "MEME / CAPSULE",
       status: "Released / active",
       released: true,
-      book: {
-        lines: ["Meme", "Capsule"],
-        size: 7.4,
+      cover: {
         art: "capsule",
         colors: { cover: "#f6e3a3", type: "#22113a", spine: "#9b30ff" },
-        chapterTitle: "One tap. One meme.",
+        field: "#6a0fd1",
+        ink: "#f4c300",
       },
       tagline: "One tap. One meme. Zero fluff.",
       overview:
@@ -206,12 +192,11 @@ export const SITE_CONFIG = {
       short: "YOUR / CLOUD",
       status: "In development",
       released: false,
-      book: {
-        lines: ["Easy", "Storage", "Cloud"],
-        size: 7.4,
+      cover: {
         art: "cloud",
         colors: { cover: "#d3e2f8", type: "#0b1a33", spine: "#3b82f6" },
-        chapterTitle: "Your phone is your cloud.",
+        field: "#1d4ed8",
+        ink: "#f7f3ee",
       },
       tagline: "Your phone is your cloud.",
       overview:
@@ -355,12 +340,11 @@ export const SITE_CONFIG = {
       short: "Convertix",
       status: "Active rebuild",
       released: false,
-      book: {
-        lines: ["Conver", "tix"],
-        size: 8.2,
+      cover: {
         art: "convert",
         colors: { cover: "#e3dbf6", type: "#1e1535", spine: "#6d3ee8" },
-        chapterTitle: "Media on device. Docs in the cloud.",
+        field: "#1e1535",
+        ink: "#c2b2f1",
       },
       tagline:
         "A Flutter media and document conversion app for Android and iOS.",

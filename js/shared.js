@@ -29,7 +29,7 @@ export function withMotion(callback) {
 
 // Lets the entrance states go; content never waits on an animation library.
 export function releaseEntrance() {
-  root.classList.remove("is-entering", "is-splash");
+  root.classList.remove("is-entering");
 }
 
 const menu = document.querySelector("#site-menu");
@@ -101,6 +101,8 @@ ready(() => {
     lenis?.destroy();
     lenis = undefined;
     if (motionQuery.matches || !window.Lenis) return;
+    // The home hero eases toward the scroll itself, so it is not smoothed twice.
+    if (isHome) return;
     lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true });
     if (menu?.open) lenis.stop();
     lenis.on("scroll", () => window.ScrollTrigger?.update());
@@ -125,6 +127,7 @@ progress.className = "scroll-progress";
 progress.setAttribute("aria-hidden", "true");
 document.body.prepend(progress);
 let lastY = scrollY;
+const helixStage = document.querySelector("[data-helix]");
 const onScroll = () => {
   const y = scrollY;
   progress.style.setProperty(
@@ -135,8 +138,11 @@ const onScroll = () => {
   );
   // The header steps aside while reading down the page and returns on the way back up.
   header?.classList.toggle("is-scrolled", y > 8);
+  // The bar stays put while the home hero's stage is pinned beneath it.
+  const pinned =
+    helixStage && helixStage.getBoundingClientRect().bottom > innerHeight + 1;
   if (!menu?.open && Math.abs(y - lastY) > 4) {
-    header?.classList.toggle("is-hidden", y > lastY && y > 160);
+    header?.classList.toggle("is-hidden", !pinned && y > lastY && y > 160);
     lastY = y;
   }
 };
@@ -222,98 +228,31 @@ window.addEventListener("pageshow", () => {
   onScroll();
 });
 
-/* ------------------------------ The ink cursor ------------------------------ */
-
-/**
- * An accent dot rimmed in the page colour, so it shows on every surface. Over a
- * link it opens into a thin ring; over a labelled surface (data-cursor) it becomes
- * a solid disc carrying that label. Mouse and trackpad only, never with reduced motion.
- */
-function inkCursor() {
-  const element = document.createElement("div");
-  element.className = "cursor";
-  element.setAttribute("aria-hidden", "true");
-  element.innerHTML =
-    '<div class="cursor__trail"><span class="cursor__ring"></span><span class="cursor__disc"></span></div><div class="cursor__lead"><span class="cursor__dot"></span></div>';
-  document.body.append(element);
-  const trail = element.querySelector(".cursor__trail");
-  const dot = element.querySelector(".cursor__lead");
-  const disc = element.querySelector(".cursor__disc");
-  const spring = { stiffness: 420, damping: 34, mass: 0.5 };
-  const tx = new Spring(-100, spring);
-  const ty = new Spring(-100, spring);
-  let x = -100;
-  let y = -100;
-  const render = () => {
-    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    trail.style.transform = `translate3d(${tx.value}px, ${ty.value}px, 0)`;
-  };
-  const kick = springLoop([tx, ty], render);
-  let mode = "";
-  const move = (event) => {
-    if (event.pointerType && event.pointerType !== "mouse") return;
-    x = event.clientX;
-    y = event.clientY;
-    if (!element.classList.contains("is-visible")) {
-      tx.jump(x);
-      ty.jump(y);
-      element.classList.add("is-visible");
-    }
-    tx.set(x);
-    ty.set(y);
-    const labelled = event.target.closest?.("[data-cursor]");
-    const next = labelled
-      ? "read"
-      : event.target.closest?.("a, button, select, label, [role='button']")
-        ? "link"
-        : "dot";
-    if (labelled) disc.textContent = labelled.dataset.cursor;
-    if (next !== mode) element.dataset.mode = mode = next;
-    render();
-    kick();
-  };
-  const hide = () => element.classList.remove("is-visible");
-  const enable = () => {
-    const active = finePointer.matches && !motionQuery.matches;
-    document.body.classList.toggle("has-cursor", active);
-    element.hidden = !active;
-  };
-  window.addEventListener("pointermove", move, { passive: true });
-  document.documentElement.addEventListener("pointerleave", hide);
-  window.addEventListener("blur", hide);
-  finePointer.addEventListener("change", enable);
-  motionQuery.addEventListener("change", enable);
-  enable();
-}
-inkCursor();
-
 /* ------------------------------ Magnetic buttons ------------------------------ */
 
 // A button's label and disc lean toward the cursor; the button's own box never moves.
 function magnetic() {
-  document
-    .querySelectorAll(".cta, .swipe-controls button")
-    .forEach((button) => {
-      const feel = { stiffness: 220, damping: 18, mass: 0.6 };
-      const sx = new Spring(0, feel);
-      const sy = new Spring(0, feel);
-      const kick = springLoop([sx, sy], () => {
-        button.style.setProperty("--mx", `${sx.value}px`);
-        button.style.setProperty("--my", `${sy.value}px`);
-      });
-      button.addEventListener("pointermove", (event) => {
-        if (event.pointerType !== "mouse" || motionQuery.matches) return;
-        const rect = button.getBoundingClientRect();
-        sx.set((event.clientX - rect.left - rect.width / 2) * 0.16);
-        sy.set((event.clientY - rect.top - rect.height / 2) * 0.3);
-        kick();
-      });
-      button.addEventListener("pointerleave", () => {
-        sx.set(0);
-        sy.set(0);
-        kick();
-      });
+  document.querySelectorAll(".cta").forEach((button) => {
+    const feel = { stiffness: 220, damping: 18, mass: 0.6 };
+    const sx = new Spring(0, feel);
+    const sy = new Spring(0, feel);
+    const kick = springLoop([sx, sy], () => {
+      button.style.setProperty("--mx", `${sx.value}px`);
+      button.style.setProperty("--my", `${sy.value}px`);
     });
+    button.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" || motionQuery.matches) return;
+      const rect = button.getBoundingClientRect();
+      sx.set((event.clientX - rect.left - rect.width / 2) * 0.16);
+      sy.set((event.clientY - rect.top - rect.height / 2) * 0.3);
+      kick();
+    });
+    button.addEventListener("pointerleave", () => {
+      sx.set(0);
+      sy.set(0);
+      kick();
+    });
+  });
 }
 if (finePointer.matches) magnetic();
 
@@ -326,9 +265,7 @@ if (finePointer.matches) magnetic();
 export function entrance(extra) {
   const gsap = window.gsap;
   const timeline = gsap.timeline({ paused: true, defaults: { ease: EASE } });
-  timeline
-    .from(".header-name > span", { yPercent: 105, duration: 0.9 }, 0)
-    .from(".header-status", { opacity: 0, duration: 0.8 }, 0.5);
+  timeline.from(".header-name > span", { opacity: 0, y: 6, duration: 0.8 }, 0);
   // The bar opens outward from the wordmark: the links nearest it arrive first.
   const left = [...document.querySelectorAll(".nav-left > li")].reverse();
   const right = [
@@ -434,13 +371,12 @@ export function reveals() {
   );
 }
 
-// Every page but the home page plays its entrance at once; the home page waits for its splash.
+// Every page plays its entrance at once; the home hero runs its own (js/helix.js).
 ready(() => {
   if (!window.gsap || motionQuery.matches) {
     releaseEntrance();
     return;
   }
-  if (isHome) return;
   withMotion(() => {
     const timeline = entrance(pageEntrance);
     releaseEntrance();

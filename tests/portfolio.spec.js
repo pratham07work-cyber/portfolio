@@ -9,7 +9,18 @@ const routes = [
   "projects/convertix/index.html",
   "404.html",
 ];
-const activeCard = (page) => page.locator('.swipe-card[data-index="0"]');
+// The ribbon is a zero-sized 3D container, so its own visibility says whether it is drawn.
+const ribbonShown = (page) =>
+  page
+    .locator(".helix__group")
+    .evaluate((group) => getComputedStyle(group).visibility === "visible");
+// Scrolls the home hero to a point of its story, 0 to 1 over the pin.
+const story = (page, p) =>
+  page.evaluate((p) => {
+    const root = document.querySelector("[data-helix]");
+    const run = root.offsetHeight - innerHeight;
+    scrollTo(0, root.offsetTop + p * run);
+  }, p);
 
 test.beforeEach(async ({ page }) => {
   // Network-independent UI checks use system font fallbacks.
@@ -67,89 +78,113 @@ test("all pages render without runtime errors or broken local resources", async 
   expect(failures).toEqual([]);
 });
 
-test("card arrows move one project in each direction and preserve focus", async ({
+test("the hero names Pratham, and its landed tiles open the case studies", async ({
   page,
 }, info) => {
-  test.skip(
-    info.project.name === "reduced-motion",
-    "Reduced motion uses the static project grid.",
-  );
   await page.goto("/");
-  await activeCard(page).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(activeCard(page)).toHaveAttribute(
-    "data-slug",
-    "easy-storage-cloud",
+  await expect(page.locator("h1")).toContainText("Pratham Pandey");
+  await expect(page.locator("[data-helix]")).toHaveAttribute(
+    "data-ready",
+    "true",
   );
-  await expect(activeCard(page)).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(activeCard(page)).toHaveAttribute("data-slug", "meme-capsule");
-  await expect(activeCard(page)).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(activeCard(page)).toHaveAttribute("data-slug", "convertix");
-  await page.locator("#next-card").click();
-  await expect(activeCard(page)).toHaveAttribute("data-slug", "meme-capsule");
-  await expect(page.locator("#next-card")).toBeFocused();
-  expect(await page.locator(".swipe-card[inert]").count()).toBe(2);
-  await activeCard(page).focus();
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  await expect(activeCard(page)).toHaveAttribute(
-    "data-slug",
-    "easy-storage-cloud",
-  );
-});
-
-test("card links keep native mouse/touch navigation and browser-back recovery", async ({
-  page,
-}, info) => {
-  test.skip(
-    info.project.name === "reduced-motion",
-    "Reduced motion uses the static project grid.",
-  );
-  await page.goto("/");
-  const link = activeCard(page).locator("a");
-  if (info.project.name === "mobile") await link.tap();
-  else await link.click();
+  await expect(page.locator(".helix__grid")).toHaveJSProperty("inert", true);
+  await story(page, 1);
+  await expect(page.locator("[data-helix]")).toHaveAttribute("data-landed", "");
+  await expect(page.locator(".helix__grid")).toHaveJSProperty("inert", false);
+  const tile = page.locator(".helix__tile").first();
+  if (info.project.name === "mobile") await tile.tap();
+  else await tile.click();
   await expect(page).toHaveURL(/projects\/meme-capsule\/index.html$/);
   await page.goBack();
   await expect(page.locator(".page-curtain")).toHaveCount(0);
   await expect(page.locator(".menu-button")).toBeVisible();
 });
 
-test("card drag changes direction correctly and canceled gestures reset", async ({
+test("a slow display face never shows the unpinned hero first", async ({
+  page,
+}) => {
+  // Defines Anton, then holds its file back, as a first visit on a slow line would.
+  await page.route("https://fonts.googleapis.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/css",
+      body: "@font-face{font-family:Anton;src:url(https://fonts.gstatic.com/slow/anton.woff2) format('woff2')}",
+    }),
+  );
+  await page.route("https://fonts.gstatic.com/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.abort();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(400);
+  const early = await page.evaluate(() => ({
+    ready: document.querySelector("[data-helix]").hasAttribute("data-ready"),
+    shown:
+      getComputedStyle(document.querySelector(".helix__stage")).visibility ===
+      "visible",
+  }));
+  expect(early.ready || !early.shown).toBe(true);
+  await expect(page.locator("[data-helix]")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await expect(page.locator(".helix__stage")).toHaveCSS(
+    "visibility",
+    "visible",
+  );
+});
+
+test("scrolling parts the headline and spins the ribbon through the stage", async ({
   page,
 }, info) => {
   test.skip(
     info.project.name === "reduced-motion",
-    "Reduced motion uses the static project grid.",
+    "Reduced motion fades in place instead.",
   );
   await page.goto("/");
-  await activeCard(page).scrollIntoViewIfNeeded();
-  const box = await activeCard(page).boundingBox();
-  await page.mouse.move(box.x + box.width * 0.7, box.y + 90);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.7 - 120, box.y + 90, {
-    steps: 10,
-  });
-  await page.mouse.up();
-  await expect(activeCard(page)).toHaveAttribute(
-    "data-slug",
-    "easy-storage-cloud",
+  await expect(page.locator("[data-helix]")).toHaveAttribute(
+    "data-ready",
+    "true",
   );
-  const current = await activeCard(page).boundingBox();
-  await page.mouse.move(current.x + 80, current.y + 90);
-  await page.mouse.down();
-  await page.mouse.move(current.x + 140, current.y + 90);
-  await activeCard(page).dispatchEvent("pointercancel");
-  await page.mouse.up();
-  await expect(activeCard(page)).toHaveAttribute(
-    "data-slug",
-    "easy-storage-cloud",
-  );
+  const x = () =>
+    page
+      .locator(".helix__line--1")
+      .evaluate((line) => new DOMMatrix(getComputedStyle(line).transform).m41);
+  const start = await x();
+  expect(await ribbonShown(page)).toBe(false);
+  await story(page, 0.25);
+  await expect.poll(() => ribbonShown(page)).toBe(true);
+  await expect.poll(x).toBeGreaterThan(start + 100);
   expect(
-    await activeCard(page).evaluate((element) => element.style.transform),
-  ).toBe("");
+    await page
+      .locator(".helix__slice")
+      .evaluateAll(
+        (slices) =>
+          slices.filter((slice) =>
+            slice.style.backgroundImage.includes("ribbon/"),
+          ).length,
+      ),
+  ).toBe(12 * 8);
+});
+
+test("reduced motion keeps the ribbon still and fades the grid in", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("[data-helix]")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await story(page, 0.3);
+  await page.waitForTimeout(300);
+  expect(await ribbonShown(page)).toBe(false);
+  await story(page, 1);
+  await expect(page.locator("[data-helix]")).toHaveAttribute("data-landed", "");
+  await expect(page.locator(".helix__tile").first()).toHaveCSS("opacity", "1");
+  // Switching motion back on mid-story brings the ribbon back.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await story(page, 0.3);
+  await expect.poll(() => ribbonShown(page)).toBe(true);
 });
 
 test("menu contains focus, locks background, closes with Escape, and restores focus", async ({
@@ -316,6 +351,11 @@ test("essential content and navigation work with JavaScript disabled", async ({
     }
   }
   await page.goto("http://127.0.0.1:4173/index.html");
+  // The hero sits in flow: no pin, every tile showing.
+  expect(
+    await page.locator("[data-helix]").evaluate((root) => root.offsetHeight),
+  ).toBeLessThan(3 * (await page.evaluate(() => innerHeight)));
+  await expect(page.locator(".helix__tile:visible")).toHaveCount(3);
   await expect(page.locator(".project-grid__card")).toHaveCount(3);
   await page.locator(".project-grid__card").first().click();
   await expect(page).toHaveURL(/projects\/meme-capsule\/index.html$/);
@@ -366,34 +406,16 @@ test("nested 404 pages recover at root and repository bases without JavaScript",
 
 test("missing animation libraries leave navigation, cards, and content usable", async ({
   page,
-}, info) => {
+}) => {
   await page.route("**/js/*.min.js", (route) => route.abort());
   await page.goto("/");
   await page.locator(".menu-button").click();
   await expect(page.locator("#site-menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  if (info.project.name === "reduced-motion")
-    await page.locator(".project-grid__card").first().click();
-  else await activeCard(page).locator("a").click();
+  await page.locator(".project-grid__card").first().click();
   await expect(page.locator("h1")).toHaveText("Meme Capsule");
   await page.locator('[data-node="storage"]').click();
   await expect(page.locator("#detail-storage")).toBeVisible();
-});
-
-test("motion preference changes restore content and move focus to the fallback grid", async ({
-  page,
-}, info) => {
-  test.skip(
-    info.project.name === "reduced-motion",
-    "Covered by the normal-motion projects.",
-  );
-  await page.goto("/");
-  await activeCard(page).focus();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".swipe-selector")).not.toBeVisible();
-  await expect(page.locator(".project-grid__card").first()).toBeFocused();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(page.locator(".swipe-selector")).toBeVisible();
 });
 
 test("responsive screenshots are smaller than the original set", async () => {
@@ -417,47 +439,34 @@ test("responsive screenshots are smaller than the original set", async () => {
   expect(optimized).toBeLessThan(original * 0.3);
 });
 
-test("narrow cards fit their container and retain equal stack heights", async ({
+test("at 320px the landed tiles fit between the bar and the screen's foot", async ({
   page,
-}, info) => {
-  test.skip(
-    info.project.name === "reduced-motion",
-    "Reduced motion uses the grid.",
-  );
-  await page.setViewportSize({ width: 320, height: 844 });
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  await expect(page.locator(".swipe-selector")).toBeVisible();
-  const sizes = await page.locator(".swipe-card").evaluateAll((elements) =>
-    elements.map((element) => ({
-      width: element.offsetWidth,
-      height: element.offsetHeight,
-    })),
+  await expect(page.locator("[data-helix]")).toHaveAttribute(
+    "data-ready",
+    "true",
   );
-  const width = await page
-    .locator(".swipe-selector")
-    .evaluate((element) => element.clientWidth);
-  expect(sizes.every((size) => size.width <= width)).toBe(true);
-  expect(new Set(sizes.map((size) => size.height)).size).toBe(1);
-});
-
-test("repeated card animations restart from the visible stack", async ({
-  page,
-}, info) => {
-  test.skip(
-    info.project.name === "reduced-motion",
-    "Reduced motion uses the grid.",
-  );
-  await page.goto("/");
-  for (const slug of ["easy-storage-cloud", "convertix", "meme-capsule"]) {
-    await page.locator("#next-card").click();
-    await expect(activeCard(page)).toHaveAttribute("data-slug", slug);
+  await story(page, 1);
+  await expect(page.locator("[data-helix]")).toHaveAttribute("data-landed", "");
+  const bar = await page
+    .locator(".shell-header")
+    .evaluate((header) => header.getBoundingClientRect().bottom);
+  const boxes = () =>
+    page
+      .locator(".helix__tile")
+      .evaluateAll((tiles) =>
+        tiles.map((tile) => tile.getBoundingClientRect().toJSON()),
+      );
+  // The landed grid drifts up into its final place over the last of the scroll.
+  await expect
+    .poll(async () => Math.max(...(await boxes()).map((box) => box.bottom)))
+    .toBeLessThanOrEqual(640);
+  for (const box of await boxes()) {
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(320);
+    expect(box.top).toBeGreaterThanOrEqual(Math.max(0, bar - 1));
+    expect(box.bottom).toBeLessThanOrEqual(640);
   }
-  await page.locator("#next-card").click();
-  const startX = await activeCard(page).evaluate((card) => {
-    // Sample the beginning of the actual outgoing animation deterministically.
-    const animation = window.gsap.getTweensOf(card)[0];
-    animation.progress(0.01);
-    return new DOMMatrix(getComputedStyle(card).transform).e;
-  });
-  expect(Math.abs(startX)).toBeLessThan(1);
 });

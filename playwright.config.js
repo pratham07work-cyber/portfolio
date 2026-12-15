@@ -33,7 +33,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "node scripts/serve.mjs",
+      command:
+        "node scripts/build.mjs --base / --out-dir dist/root && node scripts/serve.mjs --dir dist/root",
       url: "http://127.0.0.1:4173",
       reuseExistingServer: false,
     },

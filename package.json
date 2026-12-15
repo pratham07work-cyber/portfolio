@@ -9,11 +9,12 @@
     "build": "node scripts/build.mjs",
     "build:check": "node scripts/build.mjs --check",
     "images": "node scripts/images.mjs",
+    "ribbon": "node scripts/ribbon.mjs",
     "preview": "node scripts/serve.mjs",
     "test": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run build:check && node --check js/shared.js && node --check js/home.js && node --check js/project.js"
+    "check": "npm run format:check && npm run build:check && node --check js/shared.js && node --check js/home.js && node --check js/helix.js && node --check js/project.js"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

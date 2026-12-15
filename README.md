@@ -1,12 +1,13 @@
 # Pratham Pandey portfolio
 
-A six-page, editorial ink-and-paper portfolio with plain HTML, CSS, and
-JavaScript. Navigation, project cards, case studies, and architecture
-explanations are pre-rendered. JavaScript adds the modal menu, swipe selector,
-architecture walkthroughs, and the motion layer: a once-per-session ink splash,
-the home hero's letter-by-letter name, cut-out portrait, ink spotlight and
-project books, a self-writing note, scroll reveals, marquee banners, a custom
-cursor, and ink page transitions.
+A six-page colour-field portfolio with plain HTML, CSS, and JavaScript. Every
+page opens on a flat field (the signature red, or each case study's own colour)
+set in Anton capitals and Inter Tight. Navigation, the project index, case
+studies, and architecture explanations are pre-rendered. JavaScript adds the
+modal menu, architecture walkthroughs, and the motion layer: the home hero's
+scroll story (the name parts while a helix-shaped ribbon of project cards spins
+through the stage, then the case studies land in a grid), scroll reveals,
+marquee banners, and circular page transitions.
 
 ## Preview
 
@@ -31,14 +32,17 @@ npm run preview
 | `js/config.js`                | Build-time personal/project content, external links, architecture nodes, edges, and example paths |
 | `scripts/pages.mjs`           | Shared shell, home/about copy, and case-study templates                                           |
 | `scripts/build.mjs`           | Validates project relationships and generates the six HTML pages                                  |
-| `js/shared.js`                | Modal menu, page transitions, cursor, header, entrances, scroll reveals, and smooth scrolling     |
-| `js/home.js`                  | Splash, hero entrance, spotlight, project books, the self-writing note, and the swipe cards       |
-| `js/motion.js`                | A small spring used by pointer-driven motion, independent of GSAP                                 |
+| `js/shared.js`                | Modal menu, page transitions, header, entrances, scroll reveals, and smooth scrolling             |
+| `js/home.js`                  | Starts the hero once its display face has loaded                                                  |
+| `js/helix.js`                 | The hero's scroll story: headline split, helix ribbon, landing grid, reduced-motion fades         |
+| `js/motion.js`                | A small spring used by the magnetic buttons, independent of GSAP                                  |
 | `js/project.js`               | Keyboard-accessible architecture controls and illustrative walkthroughs                           |
 | `css/tokens.css`              | Canonical visual tokens, base styles, and shared shell                                            |
 | `css/themes.css`              | Project-specific portfolio themes                                                                 |
 | `css/pages.css`               | Components and responsive page layouts                                                            |
-| `css/home.css`                | Home hero composition, project books, the note to tomorrow, and the splash                        |
+| `css/home.css`                | The home hero, in flow (no JavaScript) and as the pinned 3D stage                                 |
+| `scripts/art.mjs`             | Project cover illustrations and the ordered list of ribbon cards                                  |
+| `scripts/ribbon.mjs`          | Renders the 3:2 ribbon cards to `assets/images/ribbon/` with headless Chromium                    |
 | `site.config.json`            | Default deployment base path and optional absolute site URL                                       |
 | `assets/images/manifest.json` | Generated image dimensions and responsive WebP variants                                           |
 
@@ -66,8 +70,10 @@ npm run build
 
 The image task uses Sharp to generate 320/640px WebP screenshot variants and
 480/960px portrait variants (capped at the original width), plus a manifest.
-`assets/images/pratham-cutout.png` is a transparent cut-out of `pratham-1.jpg`
-for the home hero; its WebP variants keep the transparency.
+The hero ribbon's cards live in `assets/images/ribbon/`. Only the Meme Capsule
+"screens" cards hold real screenshots; the others are drawn from each case
+study's own copy and system model and are labelled as illustrative. After
+changing project content, or to swap in real screenshots, run `npm run ribbon`.
 Gallery images have dimensions, responsive sources, and native lazy loading.
 The five 640px screenshot variants total **155,958 bytes**, compared with
 **1,377,164 bytes** for the originals: approximately **89% smaller**. This is an
@@ -140,8 +146,9 @@ tests, and source design references are excluded from the published artifact.
 
 ### Other static hosts or branch-based Pages
 
-Set `basePath` in `site.config.json` to `/` for a root deployment or
-`/repository-name/` for repository Pages. Optionally set `url` to the complete
+`site.config.json` sets `basePath` to `/portfolio/`, matching the live
+branch-based Pages site at https://pratham07work-cyber.github.io/portfolio/.
+Use `/` for a root deployment or `/repository-name/` for another repository. Optionally set `url` to the complete
 public site base URL to generate canonical and absolute Open Graph image URLs.
 Then regenerate and publish the HTML and runtime assets.
 

@@ -8,8 +8,6 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const images = [
   "assets/images/pratham-1.jpg",
   "assets/images/pratham-2.jpg",
-  // Transparent cut-out of pratham-1.jpg for the home hero (WebP keeps alpha).
-  "assets/images/pratham-cutout.png",
   ...SITE_CONFIG.projects.flatMap((project) =>
     project.gallery.filter((item) => item.image).map((item) => item.image),
   ),
@@ -21,7 +19,7 @@ for (const image of images) {
   const widths = image.includes("meme-capsule/") ? [320, 640] : [480, 960];
   const sources = [];
   for (const size of new Set(widths.map((size) => Math.min(size, width)))) {
-    const src = image.replace(/\.(jpg|png)$/, `-${size}.webp`);
+    const src = image.replace(/\.jpg$/, `-${size}.webp`);
     const info = await sharp(input)
       .rotate()
       .resize({ width: size })

@@ -27,9 +27,14 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       const issues = await page.evaluate(() => {
         const issues = [];
         const selectors =
-          "h1,h2,h3,h4,.footer__headline,.next-project,.swipe-card__art span,.project-grid__art,.book-caption__row";
+          "h1,h2,h3,h4,.footer__headline,.next-project,.project-grid__name,.project-grid__text,.helix__cap";
         for (const element of document.querySelectorAll(selectors)) {
-          if (!element.checkVisibility() || element.closest("[inert]"))
+          // The pinned hero is a 3D scene placed by script; it has its own check below.
+          if (
+            !element.checkVisibility() ||
+            element.closest("[inert]") ||
+            element.closest(".helix[data-ready]")
+          )
             continue;
           const style = getComputedStyle(element);
           const size = parseFloat(style.fontSize);
@@ -39,7 +44,12 @@ for (const width of [320, 390, 768, 1024, 1440]) {
             .slice(0, 60);
           // Shorter-than-font line boxes and extreme negative tracking caused
           // the original glyph collisions, even when the DOM boxes did not overlap.
-          if (parseFloat(style.lineHeight) < size)
+          // Anton is set only in capitals, which never reach the descender, so its
+          // lines may close up to 0.85 of the size.
+          const capitals =
+            style.fontFamily.includes("Anton") &&
+            style.textTransform === "uppercase";
+          if (parseFloat(style.lineHeight) < size * (capitals ? 0.85 : 1))
             issues.push(`${label}: compressed line height`);
           if (parseFloat(style.letterSpacing) < -0.05 * size)
             issues.push(`${label}: colliding letter spacing`);
@@ -56,10 +66,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
             issues.push(`${label}: text overflows its column`);
         }
         const pairs = [
-          [".project-hero h1", ".project-hero__tagline"],
-          [".project-hero__tagline", ".facts"],
-          [".hero-intro__roles", ".hero-intro__headline"],
-          [".hero-intro__headline", ".hero-intro__description"],
+          [".field-hero__title", ".field-hero__tagline"],
+          [".field-hero__tagline", ".project-hero__badge"],
+          [".project-hero__badge", ".facts"],
         ];
         for (const [firstSelector, secondSelector] of pairs) {
           const first = document.querySelector(firstSelector),
@@ -67,23 +76,36 @@ for (const width of [320, 390, 768, 1024, 1440]) {
           if (!first || !second) continue;
           const range = document.createRange();
           range.selectNodeContents(first);
-          const bottom = range.getBoundingClientRect().bottom;
+          // Field-hero titles clip each line to its box (plus 0.08em of margin), so
+          // nothing is drawn below that, whatever the font's unused descent.
+          const bottom = first.matches(".field-hero__title")
+            ? first.getBoundingClientRect().bottom +
+              0.08 * parseFloat(getComputedStyle(first).fontSize)
+            : range.getBoundingClientRect().bottom;
           range.selectNodeContents(second);
           if (bottom > range.getBoundingClientRect().top + 1)
             issues.push(`${firstSelector} touches ${secondSelector}`);
         }
-        // The giant name's lines hug their capitals, so their element boxes are
-        // the ink itself; text ranges would also count the font's unused ascent
-        // and descent, which capitals never fill.
-        const first = document.querySelector(".hero-name__first");
-        const last = document.querySelector(".hero-name__last");
-        if (first && last) {
-          const a = first.getBoundingClientRect();
-          const b = last.getBoundingClientRect();
-          if (a.bottom > b.top + 1 && a.right > b.left && b.right > a.left)
-            issues.push("hero name lines collide");
-          if (a.height < parseFloat(getComputedStyle(first).fontSize) * 0.7)
-            issues.push("hero name line cuts its capitals");
+        // The hero's two lines and the portrait stay on screen, and the
+        // portrait never runs into the end of the first line.
+        const helix = document.querySelector(".helix[data-ready]");
+        if (helix) {
+          const line1 = helix.querySelector(".helix__line--1");
+          const port = helix.querySelector(".helix__port");
+          for (const element of [
+            line1,
+            port,
+            helix.querySelector(".helix__line--2"),
+          ]) {
+            const box = element.getBoundingClientRect();
+            if (box.left < -1 || box.right > innerWidth + 1)
+              issues.push(`${element.className} leaves the screen`);
+          }
+          if (
+            port.getBoundingClientRect().left <
+            line1.getBoundingClientRect().right - 1
+          )
+            issues.push("hero portrait runs into the first line");
         }
         return issues;
       });
@@ -91,34 +113,3 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     }
   });
 }
-
-test("every card title, badge, and description has its own space", async ({
-  page,
-}) => {
-  for (const width of [320, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/");
-    for (let i = 0; i < 3; i++) {
-      const overlaps = await page
-        .locator('.swipe-card[data-index="0"]')
-        .evaluate((card) => {
-          const elements = [...card.querySelectorAll(".swipe-card__body > *")];
-          return elements
-            .slice(1)
-            .filter((element, index) => {
-              const first = document.createRange(),
-                second = document.createRange();
-              first.selectNodeContents(elements[index]);
-              second.selectNodeContents(element);
-              return (
-                first.getBoundingClientRect().bottom >
-                second.getBoundingClientRect().top + 1
-              );
-            })
-            .map((element) => element.textContent.trim());
-        });
-      expect(overlaps, `Card ${i + 1} at ${width}px`).toEqual([]);
-      await page.locator("#next-card").click();
-    }
-  }
-});

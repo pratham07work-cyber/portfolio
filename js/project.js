@@ -135,10 +135,6 @@ flowSelect.addEventListener("change", () => {
 motionQuery.addEventListener("change", stopFlow);
 window.addEventListener("pagehide", stopFlow);
 
-consoleElement
-  .querySelector(".gallery-scroll, .arch-diagram-scroll")
-  ?.setAttribute("data-cursor", "Drag");
-document.querySelector(".gallery-scroll")?.setAttribute("data-cursor", "Drag");
 selectNode(nodes[0].dataset.node, false);
 selectTab(0);
 consoleElement.querySelector(".arch-controls").hidden = false;

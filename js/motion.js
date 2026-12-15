@@ -1,6 +1,6 @@
 /**
  * A small spring, integrated in fixed sub-steps, for the pieces that follow the
- * pointer (the cursor, the hero's depth and spotlight, the books). It needs no
+ * pointer (the magnetic buttons). It needs no
  * animation library, so those pieces keep working if GSAP fails to load.
  */
 export class Spring {

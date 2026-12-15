@@ -37,25 +37,6 @@
       }
     ]
   },
-  "assets/images/pratham-cutout.png": {
-    "width": 512,
-    "height": 931,
-    "originalBytes": 458710,
-    "sources": [
-      {
-        "src": "assets/images/pratham-cutout-480.webp",
-        "width": 480,
-        "height": 873,
-        "bytes": 28744
-      },
-      {
-        "src": "assets/images/pratham-cutout-512.webp",
-        "width": 512,
-        "height": 931,
-        "bytes": 25788
-      }
-    ]
-  },
   "assets/images/meme-capsule/loading-screen.jpg": {
     "width": 1079,
     "height": 2320,

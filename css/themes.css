@@ -1,206 +1,38 @@
 /**
- * Case-study palettes. Each project page re-tints the ink-and-paper system through
- * its variables; Meme Capsule keeps its dark arcade palette (matching the Android
- * app and memecapsule.wtf), with gold and purple standing in for orange and ink.
+ * Case-study palettes. Each page opens on its project's field (set inline from
+ * js/config.js) and re-tints the reading page through these variables. Meme
+ * Capsule keeps the dark arcade palette of the app, with its gold as the accent.
  */
 body[data-theme="meme-capsule"] {
   --page: #131313;
-  --surface: #1c1b1b;
+  --surface: #1f1d22;
   --sheet: #1c1b1b;
-  --surface-high: #2a2a2a;
-  --ink: #e5e2e1;
-  --muted: #988ca1;
-  --accent: #9b30ff;
-  --accent-light: #dcb8ff;
-  --gold: #f4c300;
-  --pink: #dd0061;
-  --accent-ink: #ffffff;
-  --line: rgba(155, 48, 255, 0.28);
-  --line-strong: rgba(155, 48, 255, 0.6);
-  --shadow-soft: 6px 6px 0 #f4c300;
+  --ink: #ece8e4;
+  --muted: #a59cad;
+  --accent: #f4c300;
+  --accent-ink: #131313;
+  --line: rgb(244 195 0 / 0.22);
+  --line-strong: rgb(244 195 0 / 0.5);
 }
-body[data-theme="meme-capsule"] .shell-header {
-  border-bottom: 1px solid rgba(155, 48, 255, 0.45);
-}
-body[data-theme="meme-capsule"] .header-name,
-body[data-theme="meme-capsule"] .section-heading .line + .line > span,
-body[data-theme="meme-capsule"] .marquee__track i,
-body[data-theme="meme-capsule"] .case-feature-list span,
-body[data-theme="meme-capsule"] .principle b {
-  color: #f4c300;
-}
-body[data-theme="meme-capsule"] .marquee__track .is-outline {
-  color: #9b30ff;
+body[data-theme="meme-capsule"] .section-heading .line + .line > span {
+  color: #b46bff;
 }
 body[data-theme="meme-capsule"] .ticker {
-  background: #1c1b1b;
-  color: #dcb8ff;
-  border-block: 1px solid #9b30ff;
+  background: #6a0fd1;
+  color: #f4c300;
 }
 body[data-theme="meme-capsule"] .ticker__run i {
-  color: #f4c300;
-}
-body[data-theme="meme-capsule"] .cta__mark {
-  background: #f4c300;
-  color: #121212;
-}
-body[data-theme="meme-capsule"] .cta::before {
-  background: #9b30ff;
-}
-body[data-theme="meme-capsule"] .cta:hover,
-body[data-theme="meme-capsule"] .cta:focus-visible {
-  border-color: #f4c300;
-  color: #fff;
-}
-body[data-theme="meme-capsule"] .status-badge {
-  border-color: #9b30ff;
-  color: #f4c300;
-}
-body[data-theme="meme-capsule"] .status-badge::before {
-  background: #22c55e;
-  box-shadow: 0 0 6px #22c55e;
-}
-body[data-theme="meme-capsule"] .project-note {
-  border: 1px solid #9b30ff;
-  box-shadow: 4px 4px 0 #f4c300;
-}
-body[data-theme="meme-capsule"] .project-note strong {
-  color: #f4c300;
-}
-body[data-theme="meme-capsule"] .screen {
-  border: 2px solid #9b30ff;
-  background: #1c1b1b;
-}
-body[data-theme="meme-capsule"] .screen__label {
-  color: #f4c300;
-}
-body[data-theme="meme-capsule"] .stack span {
-  border-color: #9b30ff;
-  color: #dcb8ff;
-}
-body[data-theme="meme-capsule"] .stack span:hover {
-  border-color: #f4c300;
-  background: #f4c300;
-  color: #121212;
-}
-body[data-theme="meme-capsule"] .facts,
-body[data-theme="meme-capsule"] .case-feature-list,
-body[data-theme="meme-capsule"] .next-project {
-  border-color: #9b30ff;
-}
-body[data-theme="meme-capsule"] .arch-console {
-  border: 2px solid #9b30ff;
-  background: #131313;
-}
-body[data-theme="meme-capsule"] .arch-spec-pill {
-  border-color: #9b30ff;
-  color: #f4c300;
-}
-body[data-theme="meme-capsule"] .arch-sim-btn {
-  border-color: #000;
-  background: #f4c300;
-  color: #121212;
-  box-shadow: 3px 3px 0 #9b30ff;
-}
-body[data-theme="meme-capsule"] .arch-sim-btn:hover {
-  border-color: #f4c300;
-  background: #9b30ff;
-  color: #fff;
-  box-shadow: 0 0 16px #9b30ff;
-}
-body[data-theme="meme-capsule"] .arch-tab-btn.is-active {
-  background: #f4c300;
-  color: #121212;
-}
-body[data-theme="meme-capsule"] .arch-canvas-wrap,
-body[data-theme="meme-capsule"] .arch-hud,
-body[data-theme="meme-capsule"] .arch-pipeline-step,
-body[data-theme="meme-capsule"] .arch-highlight-card {
-  border-color: rgba(155, 48, 255, 0.35);
-  background: #1c1b1b;
-}
-body[data-theme="meme-capsule"] .arch-pipeline-step:hover {
-  border-color: #f4c300;
-  box-shadow: 4px 4px 0 #9b30ff;
-}
-body[data-theme="meme-capsule"] .arch-pipeline-step b,
-body[data-theme="meme-capsule"] .arch-highlight-card span,
-body[data-theme="meme-capsule"] .arch-node-tag {
-  color: #f4c300;
-  fill: #f4c300;
-}
-body[data-theme="meme-capsule"] .arch-wire {
-  stroke: #f4c300;
-  color: #f4c300;
-}
-body[data-theme="meme-capsule"] .arch-node-box {
-  fill: #1c1b1b;
-  stroke: rgba(155, 48, 255, 0.4);
-}
-body[data-theme="meme-capsule"] .arch-node-group:hover .arch-node-box {
-  stroke: #f4c300;
-  fill: #2a2a2a;
-}
-body[data-theme="meme-capsule"] .arch-node-group.is-selected .arch-node-box {
-  stroke: #9b30ff;
-  fill: #241a30;
-  filter: drop-shadow(0 0 10px #9b30ff);
-}
-body[data-theme="meme-capsule"] .footer,
-body[data-theme="meme-capsule"] .footer__lower {
-  border-color: rgba(155, 48, 255, 0.45);
-}
-body[data-theme="meme-capsule"] .footer__mark {
-  color: #9b30ff;
-  filter: url(#ink-outline);
-}
-body[data-theme="meme-capsule"] .next-project:hover .next-project__name {
-  color: #f4c300;
+  color: #131313;
 }
 
 body[data-theme="easy-storage-cloud"] {
-  --page: #060a14;
-  --surface: #111827;
-  --sheet: #0d1424;
-  --ink: #e5f2ff;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --accent-ink: #06101f;
-  --line: rgba(148, 163, 184, 0.2);
-  --line-strong: rgba(148, 163, 184, 0.45);
-  --shadow-soft: 0 30px 60px -30px rgb(0 0 0 / 0.8);
-}
-body[data-theme="easy-storage-cloud"] .ticker {
-  background: #3b82f6;
-  color: #06101f;
-}
-body[data-theme="easy-storage-cloud"] .ticker__run i {
-  color: #e5f2ff;
-}
-body[data-theme="easy-storage-cloud"] .cta__mark {
-  color: #fff;
-}
-body[data-theme="easy-storage-cloud"] .footer__mark {
-  color: #3b82f6;
-  filter: url(#ink-outline);
+  --surface: #e5ecf8;
+  --accent: #1d4ed8;
+  --accent-ink: #f7f3ee;
 }
 
-/* Portfolio presentation palette; the supplied docs do not define the app palette. */
 body[data-theme="convertix"] {
-  --page: #f1edf9;
-  --surface: #e3dbf6;
-  --sheet: #fbf9ff;
-  --ink: #1e1535;
-  --muted: #655e74;
+  --surface: #ebe5f8;
   --accent: #6d3ee8;
-  --accent-ink: #fbf8ff;
-  --line: rgba(30, 21, 53, 0.14);
-  --line-strong: rgba(30, 21, 53, 0.38);
-}
-body[data-theme="convertix"] .ticker {
-  background: #6d3ee8;
-  color: #fbf8ff;
-}
-body[data-theme="convertix"] .ticker__run i {
-  color: #1e1535;
+  --accent-ink: #f7f3ee;
 }

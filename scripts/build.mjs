@@ -63,7 +63,7 @@ const pages = [
   {
     path: "index.html",
     root: "",
-    title: "Pratham Pandey — Student, builder, maker of apps",
+    title: "Pratham Pandey — Student builder of apps and systems",
     description:
       "Pratham Pandey is a first-semester BCom student and multidisciplinary builder creating apps, backends, videos, and business models.",
     body: home(manifest),
@@ -86,6 +86,8 @@ const pages = [
     description: p.overview,
     body: projectPage(p, cfg.projects[(i + 1) % cfg.projects.length], manifest),
     theme: p.slug,
+    field: p.cover.field,
+    ink: p.cover.ink,
     script: "project",
   })),
   {
